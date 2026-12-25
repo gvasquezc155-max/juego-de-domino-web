@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dominó de patio</title>
+<meta name="claude:search" content="Juego de dominó doble seis para una persona contra la máquina, Don Tito, o para dos personas en línea con un código de sala. Se juega tocando las fichas, se roba del pozo y se eligen dificultad, meta de puntos y modo. Mesa azul de madera con fichas de marfil y pétalos de buganvilia. Dominoes, draw dominoes, block dominoes, juego de mesa.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--mesa:light-dark(#1d69ab,#113660);--veta:light-dark(#175a96,#0c2a4d);--luz:light-dark(#3583c4,#1a4777);--riel:light-dark(#0f3d6b,#081d36);--tinta:#fff;--rosa:#d81b60;--marfil:#fbf5e4;--negro:#1c1a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--mesa);color:var(--tinta);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+#app{position:relative;height:100%;min-height:560px;display:grid;grid-template-rows:auto auto minmax(190px,1fr) auto;isolation:isolate;overflow:hidden}
+#fondo{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,#rival,.riel>div{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(16px,2.5vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:12px}
+h1{font:400 clamp(28px,5vw,40px)/1.05 "Lilita One",Figtree,sans-serif;margin:0;flex:1}
+h2{font:400 28px/1.1 "Lilita One",Figtree,sans-serif;margin:0 0 14px}
+nav{display:flex;gap:6px}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:#ffffff2b;color:#fff;cursor:pointer}
+button:hover{background:#ffffff40}
+button.si{background:var(--rosa)}button.si:hover{background:#b9124e}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#rival{display:flex;align-items:center;gap:12px;padding-block:6px}
+#tito{width:clamp(76px,13vw,112px);flex:none;display:block}
+#rival>div{flex:1}
+#globo{position:relative;display:inline-block;margin:0 0 8px;background:var(--marfil);color:var(--negro);border-radius:14px;padding:7px 14px;font-weight:600}
+#globo::before{content:"";position:absolute;left:-9px;top:12px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:var(--marfil)}
+#suyas{display:flex;flex-wrap:wrap;gap:3px;min-height:40px}
+#suyas svg{width:20px;height:40px}
+#suyas.ver svg{width:26px;height:52px}
+#marcador{display:flex;gap:16px;align-items:center}
+#marcador p{margin:0;line-height:1.1;text-align:center;font-size:14px;font-weight:600}
+#marcador b{display:block;font:400 32px/1 "Lilita One",Figtree,sans-serif}
+#mesa{width:100%;height:100%;display:block;min-height:0}
+#mesa g{transition:transform .35s ease}
+#mesa .nueva{animation:cae .3s ease-out}
+@keyframes cae{from{opacity:0;scale:1.5}}
+.hueco{cursor:pointer;outline-offset:6px}
+.hueco rect{fill:#ffffff38;stroke:#fff;stroke-width:6;stroke-dasharray:16 10}
+.hueco:hover rect{fill:var(--rosa)}
+.tablero{position:relative;min-height:0;overflow:hidden}
+.riel{background:var(--riel);padding-block:12px max(14px,env(safe-area-inset-bottom,0px))}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+#estado{flex:1 1 220px;margin:0;font-weight:600;font-size:17px}
+#mano{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;min-height:92px;--w:clamp(37px,8vw,54px)}
+#mano.muchas{--w:36px;gap:5px}
+#mano button{padding:0;min-height:0;width:var(--w);background:none;border-radius:8px;transition:transform .15s}
+#mano svg,#suyas svg{display:block}#mano svg{width:100%;height:auto}
+#mano button.no{filter:brightness(.62)}
+#mano button.va:hover,#mano button.sel{transform:translateY(-8px)}
+#mano button.sel,#mano button.pista{box-shadow:0 0 0 4px #ff6fa3}
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--marfil);color:var(--negro)}
+dialog::backdrop{background:#04162bb0}
+dialog p,dialog li{margin:0 0 9px}dialog ul{padding-left:20px;margin:0 0 16px}
+dialog button:not(.si){background:#1c1a221f;color:var(--negro)}
+dialog :focus-visible{outline-color:#1d69ab}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+fieldset label{position:relative;flex:1 1 90px;display:grid;place-items:center;text-align:center;min-height:46px;padding:6px 10px;border-radius:10px;background:#1c1a2214;font-weight:600;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+fieldset label:has(:checked){background:#1d69ab;color:#fff}
+fieldset label:has(:focus-visible){outline:3px solid var(--rosa);outline-offset:2px}
+#rival.persona #bigote{display:none}#rival.persona #cinta{fill:#12908e}
+.campo{display:block;font-weight:700;margin-bottom:16px}
+.campo input{display:block;width:100%;min-height:46px;margin-top:6px;padding:8px 12px;border:2px solid #1c1a2266;border-radius:10px;background:#fff;color:var(--negro);font:600 16px Figtree,system-ui,sans-serif}
+#cod{font:400 44px/1.1 "Lilita One",Figtree,sans-serif;letter-spacing:.08em;margin:0 0 10px}
+#enlace{overflow-wrap:anywhere;user-select:all}#aviso{font-weight:700}
+.pie{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){h1{flex:1 1 100%}header nav{margin-left:auto}nav{gap:5px}nav button{padding-inline:9px;font-size:15px}#marcador b{font-size:28px}}
+@media(max-height:680px){#tito{width:70px}#mano{--w:38px;min-height:76px}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<svg id="fondo" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 900"></svg>
+<header>
+  <h1>Dominó</h1>
+  <div id="marcador"><p><b id="p0">0</b>Tú</p><p><b id="p1">0</b><span id="nriv">Don Tito</span></p><p><b id="meta">100</b>Meta</p></div>
+  <nav><button id="bnueva">Nueva</button><button id="bred">En línea</button><button id="breglas">Reglas</button><button id="bson" aria-pressed="true">Sonido</button></nav>
+</header>
+<section id="rival" aria-label="Rival">
+  <svg id="tito" viewBox="0 0 120 112" role="img" aria-label="Don Tito, tu rival">
+    <path d="M10 112q4-28 34-31h32q30 3 34 31z" fill="#fff"/><path d="M76 81q30 3 34 31H84q4-18-8-31z" fill="#d5dfe9"/>
+    <path d="M47 70h26v15q-13 13-26 0z" fill="#a9683f"/><path d="M44 81l16 13 16-13 5 8-17 14h-8L39 89z" fill="#eef3f8"/>
+    <ellipse cx="30" cy="54" rx="6" ry="8" fill="#b87548"/><ellipse cx="90" cy="54" rx="6" ry="8" fill="#a9683f"/>
+    <path d="M31 38h58v18q0 26-29 27-29-1-29-27z" fill="#c98556"/><path d="M75 38h14v18q0 24-24 27 14-12 10-45z" fill="#b87548"/>
+    <g fill="#1c1a22"><ellipse id="o1" cx="48" cy="52" rx="3.4" ry="4"/><ellipse id="o2" cx="72" cy="52" rx="3.4" ry="4"/></g>
+    <path id="cejas" d="M41 44q7-4 13 0M66 44q7-4 13 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M60 52q8 10 0 12-6 0-5-3" fill="#b87548"/>
+    <path id="boca" d="M51 74q9 4 18 0" fill="none" stroke="#6d2f22" stroke-width="3.5" stroke-linecap="round"/>
+    <path id="bigote" d="M60 64q-10-3-19 6 11 4 19-1 8 5 19 1-9-9-19-6z" fill="#fff"/>
+    <ellipse cx="60" cy="37" rx="52" ry="9" fill="#d9ad5c"/><path d="M32 34Q34 5 60 6t28 28q-28 9-56 0z" fill="#f0cc7e"/><path d="M72 9q15 6 16 25-8 3-16 3 5-15 0-28z" fill="#d9ad5c"/>
+    <path id="cinta" d="M32 34q1-6 2-10 26 8 52 0 2 5 2 10-28 9-56 0z" fill="#d81b60"/><path d="M8 37q52 14 104 0-8 9-52 9T8 37z" fill="#f0cc7e"/>
+  </svg>
+  <div><p id="globo" aria-live="polite">¡Buenas!</p><div id="suyas" role="img"></div></div>
+</section>
+<div class="tablero"><svg id="mesa" role="group" aria-label="Mesa de juego"></svg></div>
+<section class="riel" aria-label="Tu mano"><div>
+  <div class="barra"><p id="estado" aria-live="polite"></p><button id="bpista">Pista</button><button id="baccion" class="si"></button></div>
+  <div id="mano"></div>
+</div></section>
+</div>
+<dialog id="dnueva" aria-labelledby="tn"><h2 id="tn">Nueva partida</h2>
+  <form id="fnueva">
+  <fieldset><legend>Dificultad</legend><label><input type="radio" name="nivel" id="n0" value="0">Fácil</label><label><input type="radio" name="nivel" id="n1" value="1">Normal</label><label><input type="radio" name="nivel" id="n2" value="2">Difícil</label></fieldset>
+  <fieldset><legend>Puntos para ganar</legend><label><input type="radio" name="meta" id="m50" value="50">50</label><label><input type="radio" name="meta" id="m100" value="100">100</label><label><input type="radio" name="meta" id="m150" value="150">150</label></fieldset>
+  <fieldset><legend>Si no puedes jugar</legend><label><input type="radio" name="pozo" id="z1" value="1">Robas del pozo</label><label><input type="radio" name="pozo" id="z0" value="0">Pasas el turno</label></fieldset>
+  <div class="pie"><button class="si">Empezar</button><button type="button" data-cierra>Seguir con la actual</button></div>
+  </form></dialog>
+<dialog id="dreglas" aria-labelledby="tr"><h2 id="tr">Cómo se juega</h2>
+  <ul><li>Cada uno recibe 7 de las 28 fichas. En la primera ronda abre quien tenga el doble más alto; después, quien ganó la anterior.</li>
+  <li>Toca una ficha que coincida con un extremo de la cadena. Si sirve en los dos, elige el lado en la mesa.</li>
+  <li>Si no tienes jugada, roba del pozo hasta que te sirva una. Con el pozo vacío, o en el modo sin robo, pasas.</li>
+  <li>Quien se queda sin fichas gana la ronda y suma los puntos que le quedaron al otro.</li>
+  <li>Si nadie puede jugar, hay cierre: gana quien tenga menos puntos en la mano y suma la diferencia. Si empatan, nadie suma.</li>
+  <li>En línea juegas contra otra persona: uno crea la sala y el otro entra con el código o el enlace. Quien creó la sala debe dejar la página abierta.</li>
+  <li>Gana la partida quien llega primero a la meta. Don Tito nunca ve tus fichas, en ninguna dificultad.</li></ul>
+  <button class="si" data-cierra>Entendido</button></dialog>
+<dialog id="dred" aria-labelledby="to"><h2 id="to">Jugar con otra persona</h2>
+  <form id="fred">
+  <label class="campo">Tu nombre<input id="rnom" maxlength="12" autocomplete="off" required></label>
+  <div id="crear"><fieldset><legend>Puntos para ganar</legend><label><input type="radio" name="rmeta" id="rm50" value="50">50</label><label><input type="radio" name="rmeta" id="rm100" value="100" checked>100</label><label><input type="radio" name="rmeta" id="rm150" value="150">150</label></fieldset>
+  <fieldset><legend>Si no puedes jugar</legend><label><input type="radio" name="rpozo" id="rz1" value="1" checked>Robas del pozo</label><label><input type="radio" name="rpozo" id="rz0" value="0">Pasas el turno</label></fieldset></div>
+  <label class="campo">Código, si te invitaron a una sala<input id="rcod" maxlength="5" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Déjalo vacío para crear una"></label>
+  <div class="pie"><button class="si" id="rir">Crear sala</button><button type="button" data-cierra>Volver</button></div></form>
+  <div id="sala" hidden><div id="invita"><p>Código de la sala</p><p id="cod"></p><p id="enlace"></p></div>
+  <p id="aviso" role="status"></p><div class="pie"><button class="si" id="bcopia">Copiar invitación</button><button id="bcancela">Cancelar</button></div></div>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i), CLAVE='domino-patio-1';
+const A=t=>+t[0], B=t=>+t[1], suma=h=>h.reduce((s,t)=>s+A(t)+B(t),0), tiene=(t,v)=>A(t)===v||B(t)===v;
+const TODAS=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)TODAS.push(''+a+b);
+const baraja=l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const pts=n=>n+(n===1?' punto':' puntos');
+let red=null, S, sel=null, pista=null, reloj=0, anchoX=0, audio=null;
+
+/* ---------- Reglas ---------- */
+// Cadena: ini = ficha inicial; der/izq = pares [interior, exterior] desde el centro.
+const extremos=()=>S.ini?[S.izq.length?S.izq.at(-1)[1]:A(S.ini),S.der.length?S.der.at(-1)[1]:B(S.ini)]:null;
+const hayPozo=()=>S.cfg.pozo&&S.pozo.length>0;
+function jugadas(q){
+  const e=extremos(),r=[];
+  if(!e)return S.manos[q].filter(t=>!S.forzada||t===S.forzada).map(t=>({t,l:1}));
+  for(const t of S.manos[q]){
+    const i=tiene(t,e[0]),d=tiene(t,e[1]);
+    if(i&&d&&e[0]===e[1])r.push({t,l:S.der.length<=S.izq.length?1:0});
+    else{if(i)r.push({t,l:0});if(d)r.push({t,l:1})}
+  }
+  return r;
+}
+function partida(cfg){S={cfg,pts:[0,0],ronda:0,abre:null};ronda()}
+function ronda(){
+  clearTimeout(reloj);sel=pista=null;anchoX=0;
+  const m=baraja([...TODAS]);
+  Object.assign(S,{ronda:S.ronda+1,manos:[m.slice(0,7),m.slice(7,14)],pozo:m.slice(14),ini:null,izq:[],der:[],faltan:[[],[]],fase:'juego',forzada:null,res:null,ult:null});
+  S.manos[0].sort();
+  if(S.abre===null){
+    const v=t=>(A(t)===B(t)?100:0)+(A(t)+B(t))*7+B(t);
+    const mejor=[...S.manos[0],...S.manos[1]].sort((x,y)=>v(y)-v(x))[0];
+    S.forzada=mejor;S.turno=S.manos[0].includes(mejor)?0:1;
+    di(S.turno?'Tengo la más alta, abro yo.':'Tienes la más alta: abres tú.','');
+  }else{S.turno=S.abre;di(S.turno?'Abro yo esta vez.':'Te toca abrir.','')}
+  sigue();
+}
+function pone(q,{t,l}){
+  S.manos[q]=S.manos[q].filter(x=>x!==t);S.forzada=null;S.ult={q,tipo:'pone',t};sel=pista=null;
+  if(!S.ini)S.ini=t;
+  else{const v=extremos()[l];(l?S.der:S.izq).push(A(t)===v?[v,B(t)]:[v,A(t)])}
+  clac();
+  if(!S.manos[q].length)return termina(q,false);
+  S.turno=1-q;sigue();
+}
+function anotaFalta(q){const e=extremos();S.faltan[q]=S.cfg.pozo&&S.pozo.length?[...e]:[...new Set([...S.faltan[q],...e])]}
+function roba(q){anotaFalta(q);S.ult={q,tipo:'roba'};S.manos[q].push(S.pozo.pop());pista=null;clac(.5);sigue()}
+function pasa(q){anotaFalta(q);S.ult={q,tipo:'pasa'};S.turno=1-q;if(q)di('Paso.','triste');else di('¿Pasas? Mejor para mí.','feliz');sigue()}
+function termina(q,cierre){
+  const s=S.manos.map(suma);let g=q,p=0;
+  if(cierre){g=s[0]===s[1]?null:s[0]<s[1]?0:1;p=Math.abs(s[0]-s[1])}else p=s[1-q];
+  if(g!==null){S.pts[g]+=p;S.abre=g}else S.abre=1-S.turno;
+  const gana=g!==null&&S.pts[g]>=S.cfg.meta;
+  S.fase=gana?'final':'ronda';
+  S.res={g,p,gana,c:cierre?s:null};
+  if(g===null)di('Tablas. Otra más.','');else if(g)di(gana?'¡Partida mía! ¿Revancha?':'¡Dominó para mí!','feliz');else di(gana?'Me ganaste bien. ¿La revancha?':'Esa te salió buena.','triste');
+  sigue();
+}
+function resultado(){
+  const {g,p,gana,c}=S.res,n=rival(),k=c?`Cierre: tú ${c[0]}, ${n} ${c[1]}. `:'';
+  if(gana)return g?`${k}${n} gana la partida ${S.pts[1]} a ${S.pts[0]}.`:`${k}¡Ganaste la partida ${S.pts[0]} a ${S.pts[1]}!`;
+  return g===null?k+'Empate, nadie suma.':g?`${k}${n} gana la ronda y suma ${pts(p)}.`:`${k}¡Ganaste la ronda! Sumas ${pts(p)}.`;
+}
+const rival=()=>red?red.rival||'Tu rival':'Don Tito';
+function sigue(){
+  clearTimeout(reloj);
+  if(S.fase==='juego'&&S.ini&&!hayPozo()&&!jugadas(0).length&&!jugadas(1).length)return termina(null,true);
+  pinta();guarda();
+  if(red)return red.rol==='host'&&publica();
+  if(S.fase==='juego'&&S.turno===1)reloj=setTimeout(maquina,900);
+}
+function maquina(){
+  if(jugadas(1).length){
+    const j=piensa(1,S.cfg.nivel),q=S.manos[1].length-1;
+    if(q===1)di('Me queda una sola…','feliz');else if(q>1)di(A(j.t)===B(j.t)?`Doble ${A(j.t)}.`:`Va el ${A(j.t)}-${B(j.t)}.`,'');
+    pone(1,j);
+  }else if(hayPozo()){di('No tengo. Robo una.','triste');roba(1)}else pasa(1);
+}
+
+/* ---------- Rival: simula repartos posibles sin mirar la mano contraria ---------- */
+function piensa(yo,nivel){
+  const js=jugadas(yo);if(js.length<2)return js[0];
+  if(nivel===0)return js[Math.random()*js.length|0];
+  const peso=j=>A(j.t)+B(j.t)+(A(j.t)===B(j.t)?4:0)+Math.random();
+  if(nivel===1)return js.reduce((m,j)=>peso(j)>peso(m)?j:m);
+  const vistas=new Set([...S.manos[yo],...(S.ini?[S.ini]:[]),...[...S.izq,...S.der].map(p=>''+Math.min(...p)+Math.max(...p))]);
+  const ocultas=TODAS.filter(t=>!vistas.has(t)),n=S.manos[1-yo].length,no=S.faltan[1-yo],e=extremos(),tot=js.map(()=>0);
+  for(let k=0;k<160;k++){
+    const o=baraja([...ocultas]);
+    o.sort((x,y)=>no.some(v=>tiene(x,v))-no.some(v=>tiene(y,v)));
+    const otra=o.slice(0,n),pozo=baraja(o.slice(n));
+    js.forEach((j,i)=>{
+      const m=[];m[yo]=S.manos[yo].filter(t=>t!==j.t);m[1-yo]=[...otra];
+      const f=e?[...e]:[A(j.t),B(j.t)];
+      if(e)f[j.l]=A(j.t)===f[j.l]?B(j.t):A(j.t);
+      tot[i]+=simula(m,[...pozo],f,yo);
+    });
+  }
+  return js[tot.indexOf(Math.max(...tot))];
+}
+function simula(m,pozo,e,yo){
+  if(!m[yo].length)return suma(m[1-yo]);
+  let q=1-yo,quietos=0;
+  for(;;){
+    let mejor=null,mp=-1;
+    for(const t of m[q])if(tiene(t,e[0])||tiene(t,e[1])){const p=A(t)+B(t)+(A(t)===B(t)?4:0)+Math.random()*7;if(p>mp){mp=p;mejor=t}}
+    if(!mejor){
+      if(S.cfg.pozo&&pozo.length){m[q].push(pozo.pop());continue}
+      if(++quietos===2)return suma(m[1-yo])-suma(m[yo]);
+      q=1-q;continue;
+    }
+    quietos=0;m[q]=m[q].filter(t=>t!==mejor);
+    const i=tiene(mejor,e[0])&&(!tiene(mejor,e[1])||Math.random()<.5)?0:1;
+    e[i]=A(mejor)===e[i]?B(mejor):A(mejor);
+    if(!m[q].length)return q===yo?suma(m[1-yo]):-suma(m[yo]);
+    q=1-q;
+  }
+}
+
+/* ---------- Dibujo ---------- */
+const P={c:[50,50],a:[25,26],b:[75,74],d:[25,74],e:[75,26],f:[50,26],g:[50,74]},PINTAS=['','c','ab','abc','abde','abcde','abdefg'];
+const mitad=(n,x)=>[...PINTAS[n]].map(k=>`<circle cx="${P[k][0]+x}" cy="${P[k][1]}" r="9.5"/>`).join('');
+const cara=(a,b,sx=5,sy=7)=>`<rect x="${3+sx}" y="${3+sy}" width="194" height="94" rx="15" fill="#04142a" opacity=".45"/><rect x="3" y="3" width="194" height="94" rx="15" fill="#d8c9a3"/><rect x="5" y="4" width="189" height="88" rx="13" fill="#fbf5e4"/><path d="M100 14v70" stroke="#b7a67c" stroke-width="3"/><g fill="#1c1a22">${mitad(a,0)}${mitad(b,100)}</g><circle cx="100" cy="49" r="6.5" fill="#c9973a"/><circle cx="98.5" cy="47" r="2.5" fill="#f6dc9a"/>`;
+const vertical=t=>`<svg viewBox="0 0 106 208" aria-hidden="true"><g transform="translate(100 0) rotate(90)">${cara(A(t),B(t),7,-5)}</g></svg>`;
+const DORSO=`<svg viewBox="0 0 106 208" aria-hidden="true"><rect x="9" y="8" width="94" height="196" rx="15" fill="#04142a" opacity=".45"/><rect x="3" y="3" width="94" height="194" rx="15" fill="#d8c9a3"/><rect x="3" y="3" width="94" height="186" rx="15" fill="#2a2632"/><path d="M50 62l24 34-24 34-24-34z" fill="none" stroke="#d81b60" stroke-width="7"/></svg>`;
+
+function brazo(lista,c,signo,X,out){
+  let x=c.x,y=0,dx=1,g=c.g;
+  for(const [a,b,h] of lista){
+    let px,py,ang;const dob=a===b;
+    if(!dob&&dx*x+2>X){
+      const vx=x-dx*.5,top=y+g;px=vx;py=top+1;ang=90;
+      x=vx-dx*.5;y=top+1.5;dx=-dx;g=.5;
+    }else{
+      const largo=dob?1:2;px=x+dx*largo/2;py=y;ang=dob?90:dx>0?0:180;
+      x+=dx*largo;g=dob?1:.5;
+    }
+    out.push({a,b,h,x:px*signo,y:py*signo,ang:signo<0?(ang+180)%360:ang});
+  }
+}
+function coloca(X,izq,der){
+  const a=A(S.ini),b=B(S.ini),dob=a===b,o=[{a,b,x:0,y:0,ang:dob?90:0}],c={x:dob?.5:1,g:dob?1:.5};
+  brazo(der,c,1,X,o);brazo(izq,c,-1,X,o);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const f of o){const v=f.ang%180,w=v?.5:1,h=v?1:.5;x0=Math.min(x0,f.x-w);x1=Math.max(x1,f.x+w);y0=Math.min(y0,f.y-h);y1=Math.max(y1,f.y+h)}
+  return{o,x0,x1,y0,y1};
+}
+const nodos=new Map();let raiz=null;
+function pintaMesa(){
+  const svg=$('mesa'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  if(!raiz){svg.innerHTML='<g></g>';raiz=svg.firstChild}
+  if(!S.ini){raiz.replaceChildren();nodos.clear();return}
+  const izq=[...S.izq],der=[...S.der],e=extremos();
+  if(sel)for(const l of sel.lados){const v=e[l],t=sel.t;(l?der:izq).push([v,A(t)===v?B(t):A(t),l+1])}
+  const esc=X=>{const r=coloca(X,izq,der);return Math.min(72,(W-28)/(r.x1-r.x0),(H-20)/(r.y1-r.y0))};
+  let mx=4,me=0;for(let X=4;X<=18;X++){const k=esc(X);if(k>me+.01){me=k;mx=X}}
+  if(!anchoX||esc(anchoX)<me*.86)anchoX=mx;
+  const r=coloca(anchoX,izq,der),k=esc(anchoX);
+  raiz.style.transform=`translate(${W/2-(r.x0+r.x1)/2*k}px,${H/2-(r.y0+r.y1)/2*k}px) scale(${k/100})`;
+  const vivos=new Set();
+  for(const f of r.o){
+    const id=f.h?'h'+f.h:''+Math.min(f.a,f.b)+Math.max(f.a,f.b);vivos.add(id);
+    let n=nodos.get(id);
+    if(!n){n=document.createElementNS('http://www.w3.org/2000/svg','g');nodos.set(id,n);raiz.append(n)}
+    n.style.transform=`translate(${f.x*100}px,${f.y*100}px) rotate(${f.ang}deg)`;
+    const firma=id+f.a+f.ang;
+    if(n.dataset.f!==firma){
+      const nueva=!n.dataset.f;n.dataset.f=firma;
+      if(f.h){
+        const l=f.h-1;n.innerHTML='<rect x="-95" y="-45" width="190" height="90" rx="15"/>';n.setAttribute('class','hueco');
+        n.setAttribute('role','button');n.setAttribute('tabindex','0');n.setAttribute('aria-label',`Jugar en el extremo ${l?'derecho':'izquierdo'}, junto al ${e[l]}`);
+        n.onclick=()=>sel&&hago('pone',{t:sel.t,l});n.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();n.onclick()}};
+      }else{
+        const q=-f.ang*Math.PI/180,sx=5*Math.cos(q)-7*Math.sin(q),sy=5*Math.sin(q)+7*Math.cos(q);
+        n.innerHTML=`<g ${nueva?'class="nueva"':''}><g transform="translate(-100 -50)">${cara(f.a,f.b,sx,sy)}</g></g>`;
+        n.setAttribute('role','img');n.setAttribute('aria-label',`${f.a}-${f.b}`);
+      }
+    }
+  }
+  for(const [id,n] of nodos)if(!vivos.has(id)){n.remove();nodos.delete(id)}
+}
+function pinta(){
+  if(red)burbuja();
+  $('rival').className=red?'persona':'';$('nriv').textContent=rival();$('tito').setAttribute('aria-label',rival()+', tu rival');
+  $('bnueva').hidden=!!red;$('bred').textContent=red?'Salir':'En línea';
+  const mio=S.fase==='juego'&&S.turno===0,js=mio?jugadas(0):[],e=extremos();
+  $('p0').textContent=S.pts[0];$('p1').textContent=S.pts[1];$('meta').textContent=S.cfg.meta;
+  const ver=S.fase!=='juego',su=$('suyas');su.className=ver?'ver':'';
+  su.innerHTML=S.manos[1].map(t=>ver?vertical(t):DORSO).join('');
+  su.setAttribute('aria-label',ver?`Fichas de ${rival()}: `+(S.manos[1].map(t=>A(t)+'-'+B(t)).join(', ')||'ninguna'):`${rival()} tiene ${S.manos[1].length} fichas`);
+  const foco=document.activeElement?.dataset?.t;
+  $('mano').className=S.manos[0].length>9?'muchas':'';
+  $('mano').innerHTML=S.manos[0].map(t=>{
+    const va=js.some(j=>j.t===t);
+    return `<button data-t="${t}" class="${va?'va':mio?'no':''} ${sel?.t===t?'sel':''} ${pista?.t===t?'pista':''}" aria-label="Ficha ${A(t)}-${B(t)}${va?', se puede jugar':''}" ${va?'':'aria-disabled="true"'}>${vertical(t)}</button>`}).join('');
+  if(foco)$('mano').querySelector(`[data-t="${foco}"]`)?.focus();
+  const b=$('baccion');b.hidden=false;b.disabled=false;$('bpista').hidden=!js.length||!!red;
+  let m;
+  if(S.fase!=='juego'){m=S.res?resultado():S.fin;b.textContent=S.fase==='final'?'Jugar otra partida':'Siguiente ronda'}
+  else{
+    b.textContent=hayPozo()||!S.cfg.pozo&&js.length?`Robar (${S.pozo.length})`:'Pasar';
+    if(!S.cfg.pozo)b.textContent='Pasar';
+    b.disabled=!mio||js.length>0;
+    if(!mio)m=`Juega ${rival()}…`;
+    else if(sel)m='Sirve en los dos lados: elige uno en la mesa.';
+    else if(!e)m=S.forzada?`Abres con el ${A(S.forzada)}-${B(S.forzada)}.`:'Abres tú, con la ficha que quieras.';
+    else if(!js.length)m=`No tienes ${e[0]===e[1]?e[0]:e[0]+' ni '+e[1]}. ${hayPozo()?'Roba del pozo.':'Te toca pasar.'}`;
+    else m=e[0]===e[1]?`Tu turno: juega un ${e[0]}.`:`Tu turno: juega un ${e[0]} o un ${e[1]}.`;
+    if(pista&&!sel&&mio)m=`Pista: el ${A(pista.t)}-${B(pista.t)}${e&&e[0]!==e[1]?`, junto al ${e[pista.l]}`:''}.`;
+  }
+  if(red&&!red.on)m=`${rival()} se desconectó. Esperando a que vuelva…`;
+  if($('estado').textContent!==m)$('estado').textContent=m;
+  pintaMesa();
+}
+const CARAS={'':['M41 44q7-4 13 0M66 44q7-4 13 0','M51 74q9 4 18 0'],feliz:['M41 42q7-6 13 0M66 42q7-6 13 0','M48 73q12 11 24 0'],triste:['M41 46q6-6 13-5M66 41q7-1 13 5','M52 78q8-6 16 0']};
+function di(t,animo){if(red)return;S.dice=[t,animo];habla(t,animo)}
+function habla(t,animo){if($('globo').textContent!==t)$('globo').textContent=t;$('cejas').setAttribute('d',CARAS[animo][0]);$('boca').setAttribute('d',CARAS[animo][1])}
+
+/* ---------- Sonido y guardado ---------- */
+let sonido=true;
+function clac(v=1){
+  if(!sonido||!audio)return;
+  try{const n=audio.sampleRate*.06|0,b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*9);
+  const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  s.buffer=b;f.type='bandpass';f.frequency.value=1500;g.gain.value=.7*v;s.connect(f).connect(g).connect(audio.destination);s.start()}catch{}
+}
+addEventListener('click',()=>{try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}},true);
+function guarda(){if(red)return guardaRed();try{localStorage.setItem(CLAVE,JSON.stringify({S,sonido}))}catch{}window.claude?.hot?.snapshot(()=>({S,sonido}))}
+function pintaSon(){$('bson').setAttribute('aria-pressed',sonido);$('bson').textContent=sonido?'Sonido':'Silencio'}
+
+/* ---------- En línea ----------
+   Quien crea la sala lleva la partida y manda a la otra persona solo su vista; esta responde con acciones numeradas.
+   Cada lado publica siempre su estado completo, así un mensaje perdido o repetido no rompe nada. */
+const PEER=window.PEER_OPC||{};           // opciones de PeerJS, por si usas tu propio servidor
+const CLAVERED=CLAVE+'-red', enClaude=!!window.claude?.use, URL_CLAUDE='https://claude.ai/artifact/BAAdR5TfTGfguro28C912g';
+const nombre=x=>String(x??'').replace(/\s+/g,' ').trim().slice(0,12)||'Rival';
+// Toda acción propia pasa por aquí: se aplica, o se envía si la partida la lleva la otra persona.
+function hago(tipo,j){
+  if(red?.rol==='inv'){if(red.k>red.ack)return;red.k++;red.acc={k:red.k,tipo,t:j?.t,l:j?.l,r:S.ronda};sel=null;publica();return pinta()}
+  aplica(0,tipo,j);
+}
+function aplica(q,tipo,j){
+  if(tipo==='otra'){if(S.fase==='final')partida(S.cfg);else if(S.fase==='ronda')ronda();return}
+  if(S.fase!=='juego'||S.turno!==q)return;
+  const js=jugadas(q);
+  if(tipo==='pone'){const v=js.find(x=>x.t===j?.t&&x.l===j?.l);if(v)pone(q,v)}
+  else if(!js.length){if(tipo==='roba'&&hayPozo())roba(q);else if(tipo==='pasa'&&!hayPozo())pasa(q)}
+}
+function vista(){
+  const {res:r,ult:u}=S;
+  return{meta:S.cfg.meta,conPozo:S.cfg.pozo,pts:[S.pts[1],S.pts[0]],ronda:S.ronda,mano:S.manos[1],n:S.manos[0].length,ver:S.fase==='juego'?null:S.manos[0],pozo:S.pozo.length,
+    ini:S.ini,izq:S.izq,der:S.der,fase:S.fase,turno:1-S.turno,forzada:S.manos[1].includes(S.forzada)?S.forzada:null,
+    res:r&&{...r,g:r.g===null?null:1-r.g,c:r.c&&[r.c[1],r.c[0]]},ult:u&&{...u,q:1-u.q}};
+}
+// Lo que llega de fuera se reconstruye campo a campo: solo fichas y números válidos.
+function espejo(v){
+  const n=x=>Math.max(0,Math.min(9999,Math.trunc(+x)||0)),f=x=>/^[0-6][0-6]$/.test(x)?String(x):null,l=x=>(Array.isArray(x)?x:[]).slice(0,28).map(f).filter(Boolean);
+  const par=x=>(Array.isArray(x)?x:[]).slice(0,28).map(p=>[Math.min(6,n(p?.[0])),Math.min(6,n(p?.[1]))]),r=v.res,u=v.ult;
+  return{cfg:{meta:n(v.meta),pozo:!!v.conPozo,nivel:1},pts:[n(v.pts?.[0]),n(v.pts?.[1])],ronda:n(v.ronda),manos:[l(v.mano),v.ver?l(v.ver):Array(Math.min(28,n(v.n))).fill('00')],
+    pozo:Array(Math.min(28,n(v.pozo))).fill('00'),ini:f(v.ini),izq:par(v.izq),der:par(v.der),faltan:[[],[]],fase:['ronda','final'].includes(v.fase)?v.fase:'juego',turno:v.turno===0?0:1,forzada:f(v.forzada),
+    res:r?{g:r.g===null?null:r.g?1:0,p:n(r.p),gana:!!r.gana,c:r.c?[n(r.c[0]),n(r.c[1])]:null}:null,ult:u?{q:u.q?1:0,tipo:String(u.tipo),t:f(u.t)}:null};
+}
+function publica(){
+  if(!red?.tx)return;
+  red.tx.pub(red.rol==='host'?{nom:red.nom,ack:red.ack,v:red.rival?vista():null}:{nom:red.nom,acc:red.acc||null});
+}
+function burbuja(){
+  const u=S.ult,r=S.res;
+  if(r)return habla(r.g===null?'Tablas. Otra más.':r.g?'¡Gané!':'Bien jugado.',r.g===null?'':r.g?'feliz':'triste');
+  if(!u||u.q===0)return habla(S.turno?(u?'Déjame ver…':'Me toca abrir.'):u?'Sigues tú.':`Hola, soy ${rival()}.`,'');
+  habla(u.tipo==='roba'?'Robé una ficha.':u.tipo==='pasa'?'Paso.':u.t?(A(u.t)===B(u.t)?`Doble ${A(u.t)}.`:`Va el ${A(u.t)}-${B(u.t)}.`):'Listo.',u.tipo==='pone'?'':'triste');
+}
+function guardaRed(){try{sessionStorage.setItem(CLAVERED,JSON.stringify({rol:red.rol,cod:red.cod,nom:red.nom,cfg:red.cfg,ack:red.ack,rival:red.rival,S:red.rol==='host'&&red.rival?S:null}))}catch{}}
+const aviso=t=>{$('aviso').textContent=t};
+const invitacion=()=>(enClaude?URL_CLAUDE:location.href.split('#')[0])+'#sala-'+red.cod;
+function muestraSala(){
+  $('fred').hidden=true;$('sala').hidden=false;$('invita').hidden=$('bcopia').hidden=red.rol!=='host';
+  $('cod').textContent=red.cod;$('enlace').textContent=invitacion();if(!$('dred').open)$('dred').showModal();
+}
+function conecta(d){
+  clearTimeout(reloj);sel=pista=null;
+  const mia=red={ack:0,k:0,acc:null,rival:null,...d,on:false,tx:null};
+  muestraSala();aviso('Conectando…');
+  const vivo=f=>(...a)=>{if(red===mia)f(...a)};
+  const ev={
+    listo:vivo(()=>{if(!red.on)aviso(red.rol==='host'?'Esperando a que entre la otra persona…':'Buscando la sala…')}),
+    aviso:vivo(t=>{if(!red.on)aviso(t)}),
+    fuera:vivo(()=>{red.on=false;if(red.rival)pinta()}),
+    llega:vivo(m=>{
+      if(!m||typeof m!=='object')return;
+      const antes=red.on;
+      if(red.rol==='host'){
+        const nuevo=!red.rival;red.rival=nombre(m.nom);red.on=true;
+        const a=m.acc;
+        if(nuevo){$('dred').close();partida(red.cfg)}
+        else if(!antes){$('dred').close();pinta();publica()}
+        if(a&&Number.isInteger(a.k)&&a.k>red.ack){
+          red.ack=a.k;
+          if(a.tipo!=='otra'||a.r===S.ronda)aplica(1,a.tipo,a);
+          publica();guardaRed();
+        }
+      }else if(m.v){
+        red.rival=nombre(m.nom);red.on=true;red.ack=Number.isInteger(m.ack)?m.ack:0;if(red.k<red.ack)red.k=red.ack;
+        const u=JSON.stringify([m.v.ronda,m.v.ult]);if(u!==red.u){red.u=u;clac();sel=null}
+        S=espejo(m.v);if(!antes)$('dred').close();
+        pinta();guardaRed();
+      }
+    })};
+  (enClaude?porClaude:porPeer)(red.rol,red.cod,ev).then(tx=>{if(red!==mia)return tx.fin();red.tx=tx;ev.listo();publica()}).catch(e=>ev.aviso(e.message));
+}
+function sale(){
+  const t=red?.tx;red=null;try{t?.fin()}catch{}
+  try{sessionStorage.removeItem(CLAVERED)}catch{}
+  if(location.hash.startsWith('#sala-'))history.replaceState(null,'',location.pathname+location.search);
+  S=null;anchoX=0;sel=null;solo();
+}
+// Dentro de Claude: sala con nombre. Solo entran personas con sesión a quienes se invitó al artefacto.
+const SIN_ACCESO='No se pudo entrar a la sala. En esta página solo pueden jugar en línea quienes tienen sesión en Claude y fueron invitados por correo desde Compartir; el enlace público no basta.';
+async function porClaude(rol,cod,ev){
+  const room=await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(r,20000,null))]);
+  if(!room)throw Error(SIN_ACCESO);
+  let s;try{s=await room.join('sala-'+cod)}catch(e){throw Error(e.code==='upstream_error'||e.code==='limit_reached'?'La conexión falló. Cancela e inténtalo de nuevo.':SIN_ACCESO)}
+  const busco=rol==='host'?'inv':'host';let otro=null,ult=null;
+  const pub=d=>{ult=d;s.presence({rol,d:rol==='host'?{...d,para:otro}:d}).catch(()=>{})};
+  s.onPeers(({peers})=>{
+    const c=peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.rol===busco&&p.presence.d);
+    let p=c.find(x=>x.peer===otro);
+    if(!p&&otro){otro=null;ev.fuera()}
+    if(!p&&c.length){p=c[0];otro=p.peer;if(ult)pub(ult)}
+    if(!p)return;
+    const d=p.presence.d,yo=peers.find(x=>x.sameTab)?.peer;
+    if(rol==='inv'&&d.para&&d.para!==yo)return ev.aviso('En esa sala ya hay dos personas jugando.');
+    ev.llega(d);
+  },()=>{ev.fuera();ev.aviso(SIN_ACCESO)});
+  return{pub,fin(){s.leave().catch(()=>{})}};
+}
+// Fuera de Claude: conexión directa entre navegadores con PeerJS, sin cuentas.
+let libreria=null;
+const cargaPeer=()=>libreria??=new Promise((ok,mal)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';e.onload=ok;e.onerror=()=>{libreria=null;mal(Error('No se pudo cargar la conexión. Revisa tu internet e inténtalo de nuevo.'))};document.head.append(e)});
+async function porPeer(rol,cod,ev){
+  await cargaPeer();
+  const id='domino-patio-'+cod;let peer,con=null,ult=null,visto=0,fin=false,rt=0;
+  const manda=()=>{if(con?.open&&ult)con.send(ult)};
+  const suelta=()=>{const c=con;con=null;if(c){try{c.close()}catch{}ev.fuera()}};
+  const luego=(f,t=3000)=>{clearTimeout(rt);rt=setTimeout(()=>fin||f(),t)};
+  const usa=c=>{
+    con=c;visto=Date.now();
+    c.on('open',()=>{visto=Date.now();manda()});
+    c.on('data',d=>{if(c!==con)return;visto=Date.now();if(d?.ping)return;if(d?.llena){ev.aviso('En esa sala ya hay dos personas jugando.');con=null;c.close();return luego(llama,4000)}ev.llega(d)});
+    c.on('close',()=>{if(c===con){suelta();if(rol==='inv')luego(llama)}});
+  };
+  const llama=()=>{if(!con&&peer.open)usa(peer.connect(id,{reliable:true}))};
+  const abre=()=>{
+    peer=rol==='host'?new Peer(id,PEER):new Peer(PEER);
+    peer.on('open',()=>{ev.listo();if(rol==='inv')llama()});
+    peer.on('connection',c=>{if(rol!=='host')return c.close();if(con?.open){c.on('open',()=>{c.send({llena:1});setTimeout(()=>c.close(),1000)});return}usa(c)});
+    peer.on('disconnected',()=>luego(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},2000));
+    peer.on('error',e=>{
+      if(e.type==='peer-unavailable'){ev.aviso('Todavía no encuentro esa sala. Revisa el código y que la otra persona tenga la página abierta.');con=null;luego(llama)}
+      else if(e.type==='unavailable-id'){peer.destroy();luego(abre)}
+      else if(e.type!=='webrtc'){ev.aviso('Sin conexión con el servicio de salas. Reintentando…');if(peer.destroyed)luego(abre,4000)}
+    });
+  };
+  abre();
+  const pulso=setInterval(()=>{
+    if(con?.open)try{con.send({ping:1})}catch{}
+    if(con&&Date.now()-visto>12000){suelta();if(rol==='inv')luego(llama,500)}
+  },3000);
+  return{pub(d){ult=d;manda()},fin(){fin=true;clearInterval(pulso);clearTimeout(rt);peer.destroy()}};
+}
+
+/* ---------- Controles ---------- */
+function abreRed(cod=''){
+  $('fred').hidden=false;$('sala').hidden=true;$('rcod').value=cod;
+  try{$('rnom').value||=localStorage.getItem(CLAVE+'-nombre')||''}catch{}
+  eligeSala();$('dred').showModal();
+}
+const eligeSala=()=>{const c=$('rcod').value.trim();$('crear').hidden=!!c;$('rir').textContent=c?'Entrar a la sala':'Crear sala'};
+$('rcod').oninput=eligeSala;
+let duda=0;
+$('bred').onclick=()=>{
+  if(!red)return abreRed();
+  if(S.fase!=='final'&&Date.now()-duda>4000){duda=Date.now();$('bred').textContent='¿Salir?';setTimeout(()=>{if(red)$('bred').textContent='Salir'},4000);return}
+  sale();
+};
+$('fred').onsubmit=ev=>{
+  ev.preventDefault();const f=ev.target.elements,nom=nombre($('rnom').value),c=$('rcod').value.trim().toLowerCase();
+  if(c&&!/^[a-z0-9]{5}$/.test(c)){$('rcod').setCustomValidity('El código tiene 5 letras o números.');$('rcod').reportValidity();$('rcod').addEventListener('input',()=>$('rcod').setCustomValidity(''),{once:true});return}
+  try{localStorage.setItem(CLAVE+'-nombre',nom)}catch{}
+  const L='abcdefghjkmnpqrstuvwxyz23456789',cod=c||Array.from(crypto.getRandomValues(new Uint32Array(5)),x=>L[x%L.length]).join('');
+  conecta({rol:c?'inv':'host',cod,nom,cfg:{nivel:1,meta:+f.rmeta.value,pozo:f.rpozo.value==='1'}});
+};
+$('bcopia').onclick=async()=>{
+  const t=`Juguemos dominó: ${invitacion()} (código ${red.cod})`;
+  try{await navigator.clipboard.writeText(t);$('bcopia').textContent='Copiada'}catch{$('bcopia').textContent='Copia el enlace a mano'}
+  setTimeout(()=>{$('bcopia').textContent='Copiar invitación'},2000);
+};
+$('bcancela').onclick=()=>{$('dred').close();sale()};
+$('dred').oncancel=ev=>{if(red){ev.preventDefault();$('bcancela').click()}};
+$('mano').onclick=ev=>{
+  const t=ev.target.closest('button')?.dataset.t;if(!t||S.fase!=='juego'||S.turno!==0)return;
+  const js=jugadas(0).filter(j=>j.t===t);
+  if(!js.length)return;
+  if(js.length===1)return hago('pone',js[0]);
+  sel=sel?.t===t?null:{t,lados:js.map(j=>j.l)};pinta();
+};
+$('baccion').onclick=()=>{
+  if(S.fase!=='juego')hago('otra');
+  else if(S.turno===0&&!jugadas(0).length)hago(hayPozo()?'roba':'pasa');
+};
+$('bpista').onclick=()=>{if(S.fase==='juego'&&S.turno===0){sel=null;pista=piensa(0,2);pinta()}};
+$('bson').onclick=()=>{sonido=!sonido;pintaSon();guarda()};
+$('bnueva').onclick=()=>{const f=$('fnueva').elements;f.nivel.value=S.cfg.nivel;f.meta.value=S.cfg.meta;f.pozo.value=+S.cfg.pozo;$('dnueva').showModal()};
+$('breglas').onclick=()=>$('dreglas').showModal();
+for(const b of document.querySelectorAll('[data-cierra]'))b.onclick=()=>b.closest('dialog').close();
+$('fnueva').onsubmit=ev=>{ev.preventDefault();const f=ev.target.elements;$('dnueva').close();partida({nivel:+f.nivel.value,meta:+f.meta.value,pozo:f.pozo.value==='1'})};
+
+/* ---------- Mesa pintada: tablas, sombra de la rama y pétalos ---------- */
+{
+  let s='',z=7;const rnd=()=>(z=z*16807%2147483647)/2147483647;
+  for(let i=0;i<7;i++){const y=i*130;s+=`<rect y="${y}" width="1200" height="130" fill="var(--luz)" opacity="${(rnd()*.32).toFixed(2)}"/><path d="M0 ${y}h1200" stroke="var(--veta)" stroke-width="5"/>`;
+    for(let j=0;j<4;j++){const x=rnd()*1000,h=y+20+rnd()*95;s+=`<path d="M${x|0} ${h|0}q90 ${(rnd()*16-8)|0} ${120+rnd()*240|0} 0" fill="none" stroke="var(--veta)" stroke-width="2.5" opacity=".6"/>`}}
+  let hojas='';
+  for(const [x0,y0,dx,dy,n] of [[1230,-20,-46,26,13],[1230,170,-40,30,9],[-30,960,50,-30,9]])for(let i=0;i<n;i++)for(const d of [-1,1]){
+    hojas+=`<path transform="translate(${x0+dx*i} ${y0+dy*i+Math.sin(i)*14|0}) rotate(${(Math.atan2(dy,dx)*57.3+d*(50+rnd()*30))|0}) scale(${(1.1-i/n*.5).toFixed(2)})" d="M0 0Q34-36 92 0 34 36 0 0z"/>`}
+  s+=`<g fill="var(--riel)" opacity=".34">${hojas}</g>`;
+  for(const [x,y,r] of [[1120,330,20],[1165,372,140],[1085,400,250],[60,350,80],[112,392,200],[1150,560,300],[48,560,10]])
+    s+=`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M4 8Q30-20 58 8 30 30 4 8z" fill="var(--riel)" opacity=".5"/><path d="M0 0Q26-28 54 0 26 22 0 0z" fill="#e8317a"/><path d="M0 0Q26-6 54 0 26 22 0 0z" fill="#c01a5c"/></g>`;
+  $('fondo').innerHTML=s;
+}
+const obs=new ResizeObserver(()=>S&&pintaMesa());obs.observe($('mesa'));
+function solo(d){
+  if(!d?.S)try{d=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+  if(d?.S?.manos&&d.S.cfg){S=d.S;sonido=d.sonido!==false;if(S.dice)di(...S.dice);sigue()}
+  else partida({nivel:1,meta:100,pozo:true});
+  pintaSon();
+}
+function arranca(d){
+  if(S)return;
+  solo(d);
+  let g=null;try{g=JSON.parse(sessionStorage.getItem(CLAVERED))}catch{}
+  const cod=/^#sala-([a-z0-9]{5})$/.exec(location.hash)?.[1];
+  if(g?.cod&&(!cod||cod===g.cod)){
+    const {S:suya,...r}=g;
+    if(suya){clearTimeout(reloj);S=suya}
+    conecta({...r,rival:suya?r.rival:null});
+    if(suya){$('dred').close();pinta()}
+  }else if(cod)abreRed(cod);
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(arranca);else arranca(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
